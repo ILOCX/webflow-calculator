@@ -1,0 +1,280 @@
+<!--
+  Webflow Calculator Embed Code
+
+  Instructions:
+  1. Copy this entire code block
+  2. In Webflow, add an "Embed" element to your page
+  3. Paste this code into the embed element
+  4. Update the API_ENDPOINT in the script section with your deployed URL
+  5. Customize the CSS styles as needed to match your site design
+-->
+
+<style>
+  .webflow-calculator {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    max-width: 400px;
+    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .calc-display {
+    background: #2d2d2d;
+    color: #fff;
+    font-size: 2.5rem;
+    padding: 25px 15px;
+    text-align: right;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+    word-break: break-all;
+  }
+
+  .calc-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .calc-btn {
+    background: #f0f0f0;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.3rem;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+    color: #2d2d2d;
+  }
+
+  .calc-btn:hover {
+    background: #e0e0e0;
+    transform: scale(1.05);
+  }
+
+  .calc-btn:active {
+    transform: scale(0.95);
+  }
+
+  .calc-btn-function {
+    background: #a5a5a5;
+    color: #fff;
+  }
+
+  .calc-btn-operator {
+    background: #667eea;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .calc-btn-equals {
+    background: #764ba2;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .calc-btn-zero {
+    grid-column: span 2;
+  }
+</style>
+
+<div class="webflow-calculator">
+  <div class="calc-display">
+    <div id="calc-display">0</div>
+  </div>
+
+  <div class="calc-buttons">
+    <button class="calc-btn calc-btn-function" id="calc-btn-clear">AC</button>
+    <button class="calc-btn calc-btn-function" id="calc-btn-sqrt">√</button>
+    <button class="calc-btn calc-btn-function" id="calc-btn-percent">%</button>
+    <button class="calc-btn calc-btn-operator" id="calc-btn-divide">÷</button>
+
+    <button class="calc-btn" id="calc-btn-7">7</button>
+    <button class="calc-btn" id="calc-btn-8">8</button>
+    <button class="calc-btn" id="calc-btn-9">9</button>
+    <button class="calc-btn calc-btn-operator" id="calc-btn-multiply">×</button>
+
+    <button class="calc-btn" id="calc-btn-4">4</button>
+    <button class="calc-btn" id="calc-btn-5">5</button>
+    <button class="calc-btn" id="calc-btn-6">6</button>
+    <button class="calc-btn calc-btn-operator" id="calc-btn-subtract">−</button>
+
+    <button class="calc-btn" id="calc-btn-1">1</button>
+    <button class="calc-btn" id="calc-btn-2">2</button>
+    <button class="calc-btn" id="calc-btn-3">3</button>
+    <button class="calc-btn calc-btn-operator" id="calc-btn-add">+</button>
+
+    <button class="calc-btn calc-btn-zero" id="calc-btn-0">0</button>
+    <button class="calc-btn" id="calc-btn-decimal">.</button>
+    <button class="calc-btn calc-btn-equals" id="calc-btn-equals">=</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Configuration - UPDATE THIS with your deployed Webflow Cloud URL
+  const API_ENDPOINT = 'YOUR_DEPLOYED_URL/api/calculate';
+
+  // Calculator state
+  let display = '0';
+  let firstNumber = null;
+  let operation = null;
+  let waitingForSecondNumber = false;
+
+  const displayElement = document.getElementById('calc-display');
+
+  function updateDisplay() {
+    if (displayElement) {
+      displayElement.textContent = display;
+    }
+  }
+
+  function handleNumber(num) {
+    if (waitingForSecondNumber) {
+      display = num;
+      waitingForSecondNumber = false;
+    } else {
+      display = display === '0' ? num : display + num;
+    }
+    updateDisplay();
+  }
+
+  function handleDecimal() {
+    if (waitingForSecondNumber) {
+      display = '0.';
+      waitingForSecondNumber = false;
+    } else if (!display.includes('.')) {
+      display = display + '.';
+    }
+    updateDisplay();
+  }
+
+  function handleClear() {
+    display = '0';
+    firstNumber = null;
+    operation = null;
+    waitingForSecondNumber = false;
+    updateDisplay();
+  }
+
+  function handleOperation(op) {
+    const inputNumber = parseFloat(display);
+
+    if (firstNumber === null) {
+      firstNumber = inputNumber;
+    } else if (operation) {
+      performCalculation(operation, firstNumber, inputNumber);
+      return;
+    }
+
+    waitingForSecondNumber = true;
+    operation = op;
+  }
+
+  async function performCalculation(op, num1, num2) {
+    display = 'Calculating...';
+    updateDisplay();
+
+    try {
+      const response = await fetch(API_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          operation: op,
+          num1: num1,
+          num2: num2,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+        display = 'Error';
+        firstNumber = null;
+        operation = null;
+      } else {
+        display = typeof data.result === 'string' ? data.result : String(data.result);
+        firstNumber = data.result;
+        operation = null;
+      }
+    } catch (error) {
+      console.error('Calculation error:', error);
+      display = 'Error';
+      firstNumber = null;
+      operation = null;
+    }
+
+    waitingForSecondNumber = true;
+    updateDisplay();
+  }
+
+  function handleEquals() {
+    if (operation && firstNumber !== null) {
+      const secondNumber = parseFloat(display);
+      performCalculation(operation, firstNumber, secondNumber);
+    }
+  }
+
+  function handleSqrt() {
+    const currentNumber = parseFloat(display);
+    performCalculation('sqrt', currentNumber);
+  }
+
+  function handlePercentage() {
+    if (operation && firstNumber !== null) {
+      const secondNumber = parseFloat(display);
+      performCalculation('percentage', firstNumber, secondNumber);
+    }
+  }
+
+  // Number buttons
+  for (let i = 0; i <= 9; i++) {
+    const btn = document.getElementById('calc-btn-' + i);
+    if (btn) {
+      btn.addEventListener('click', () => handleNumber(String(i)));
+    }
+  }
+
+  // Operation buttons
+  const operations = {
+    'calc-btn-add': 'add',
+    'calc-btn-subtract': 'subtract',
+    'calc-btn-multiply': 'multiply',
+    'calc-btn-divide': 'divide'
+  };
+
+  for (const [id, op] of Object.entries(operations)) {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.addEventListener('click', () => handleOperation(op));
+    }
+  }
+
+  // Function buttons
+  const btnClear = document.getElementById('calc-btn-clear');
+  if (btnClear) btnClear.addEventListener('click', handleClear);
+
+  const btnEquals = document.getElementById('calc-btn-equals');
+  if (btnEquals) btnEquals.addEventListener('click', handleEquals);
+
+  const btnDecimal = document.getElementById('calc-btn-decimal');
+  if (btnDecimal) btnDecimal.addEventListener('click', handleDecimal);
+
+  const btnSqrt = document.getElementById('calc-btn-sqrt');
+  if (btnSqrt) btnSqrt.addEventListener('click', handleSqrt);
+
+  const btnPercent = document.getElementById('calc-btn-percent');
+  if (btnPercent) btnPercent.addEventListener('click', handlePercentage);
+
+  updateDisplay();
+})();
+</script>

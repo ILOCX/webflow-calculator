@@ -28,6 +28,8 @@ A fully functional calculator application built with Next.js, designed to be dep
 ├── package.json
 ├── tsconfig.json
 ├── next.config.js
+├── webflow.config.json            # Webflow Cloud configuration
+├── .webflowrc                     # Webflow CLI configuration
 └── README.md
 ```
 
@@ -36,7 +38,8 @@ A fully functional calculator application built with Next.js, designed to be dep
 ### Prerequisites
 
 - Node.js 18.x or later
-- npm or yarn
+- npm, yarn, or pnpm
+- Webflow CLI (optional, for deployment)
 
 ### Installation
 
@@ -47,36 +50,64 @@ A fully functional calculator application built with Next.js, designed to be dep
 npm install
 ```
 
-3. Run the development server:
+3. (Optional) Install Webflow CLI globally:
+```bash
+npm install -g @webflow/webflow-cli
+```
+
+4. Run the development server:
 ```bash
 npm run dev
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser
+5. Open [http://localhost:3000](http://localhost:3000) in your browser
 
 ## Deployment to Webflow Cloud
 
-### Step 1: Build for Production
+### Method 1: Using Webflow Dashboard (Recommended)
 
+1. **Connect to GitHub:**
+   - Push this repository to GitHub
+   - Log in to your Webflow account
+   - Navigate to your site's hosting settings
+   - Select "Webflow Cloud" and connect your GitHub repository
+
+2. **Configure Build Settings:**
+   - The `webflow.config.json` file contains all necessary configuration
+   - Webflow will automatically detect Next.js and use the correct settings
+   - Build command: `npm run build`
+   - Output directory: `.next`
+
+3. **Deploy:**
+   - Webflow will automatically build and deploy your application
+   - Every push to your main branch will trigger a new deployment
+
+### Method 2: Using Webflow CLI
+
+1. **Install Webflow CLI globally:**
 ```bash
-npm run build
+npm install -g @webflow/webflow-cli
 ```
 
-This creates an optimized production build with standalone output.
+2. **Authenticate:**
+```bash
+webflow login
+```
 
-### Step 2: Deploy to Webflow Cloud
+3. **Link your project:**
+```bash
+webflow link
+```
 
-Follow Webflow Cloud's deployment process:
+4. **Build and Deploy:**
+```bash
+npm run webflow:deploy
+webflow deploy
+```
 
-1. Log in to your Webflow account
-2. Navigate to your site's hosting settings
-3. Select "Webflow Cloud" as your hosting provider
-4. Follow the prompts to connect your Next.js application
-5. Deploy the built application
+Refer to [Webflow Cloud documentation](https://developers.webflow.com/webflow-cloud) for detailed deployment instructions.
 
-Refer to [Webflow Cloud documentation](https://university.webflow.com/) for detailed deployment instructions.
-
-### Step 3: Configure CORS (if needed)
+### Configure CORS (if needed)
 
 If you plan to embed the calculator in external Webflow pages, you may need to configure CORS headers. Add this to your API route if required:
 

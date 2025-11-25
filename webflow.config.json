@@ -1,0 +1,14 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
+  "devCommand": "npm run dev",
+  "installCommand": "npm install",
+  "outputDirectory": ".next",
+  "mountPath": "/",
+  "nodejs": {
+    "version": "18.x"
+  },
+  "environment": {
+    "NODE_ENV": "production"
+  }
+}
